@@ -89,11 +89,16 @@ Run [`sql/cleanup.sql`](sql/cleanup.sql). It drops the agent, the database (and 
 - "Add my state-specific contact-frequency and time-of-day rules to the queue and the schedule action, and test the queue against them with examples that should pass and fail."
 - "Score 1,000 of my call transcripts against my QA rubric with AI_CLASSIFY, compare the flags with my QA team's labels, and report precision and recall per label before I use it."
 
+For the full walkthrough, see [Build it with CoCo](BUILD-GUIDE.md#build-it-with-coco).
+
 ## How it's built
 
-- Next.js (App Router), TypeScript, Tailwind, Recharts, and lucide-react. `snowflake-sdk` for Live mode, with bind variables for every input.
-- `lib/live-data.ts` holds the Live queries; `lib/client.ts` switches between Live API routes and the bundled sample; `lib/rules.ts` holds the action checks both modes share.
-- `npm run build:example` exports the no-account example to `docs/try/` for GitHub Pages. `node scripts/capture-sample.mjs` refreshes the sample bundle from a running Live app (`--resume` continues a partial capture). `npm run capture` refreshes the screenshots.
+- **Data and features in Snowflake.** Seeded synthetic tables feed point-in-time feature and contact-profile dynamic tables.
+- **Ranked queue.** An XGBoost roll-risk model in the Model Registry scores accounts in batch; `APP.TODAY_QUEUE` ranks them by expected recovery × roll risk.
+- **Cortex AI.** `AI_CLASSIFY` and a disclosure rule review calls; `AI_COMPLETE` writes coaching notes and conversation guides; a Cortex Agent answers questions over `COLLECTIONS_SV`.
+- **Split data layer.** Next.js with `lib/client.ts` switching between the bundled sample and `lib/live-data.ts` (bind variables for every input). `npm run build:example` exports the no-account example to `docs/try/`; `npm run capture` refreshes the screenshots.
+
+For the architecture, KPI definitions, and how to adapt the pack with Cortex Code, see [BUILD-GUIDE.md](BUILD-GUIDE.md).
 
 ## Design
 
