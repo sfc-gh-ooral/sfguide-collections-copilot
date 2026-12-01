@@ -75,7 +75,7 @@ flowchart LR
 | Promise-kept rate | Share of resolved promises that were kept | `COUNT_IF(STATUS = 'KEPT') / COUNT_IF(STATUS IN ('KEPT', 'BROKEN'))` | `APP.COLLECTIONS_SV` (`PROMISES`) | Portfolio, Ask | — (story 2 is the related signal: 97% of training snapshots with 2+ broken promises reached 60+ DPD, against 59% with none) |
 | Roll risk | Model probability that an account at 1 to 59 DPD rolls to 60+ DPD | `ROLL_RISK_XGB!PREDICT_PROBA`, positive class | `ML.SCORES`, `APP.TODAY_QUEUE` | Today's queue, Account view | `L018004`: 95% (story 2) |
 | Expected recovery | Past due weighted by the chance of reaching the borrower on the best channel and time | `PAST_DUE × BEST_REACH_RATE` | `APP.TODAY_QUEUE` | Today's queue | — |
-| Priority score | Ranks the queue | `PAST_DUE × BEST_REACH_RATE × ROLL_RISK`, ranked descending | `APP.TODAY_QUEUE` | Today's queue | 245 accounts with an evening-text plan but a usual morning call (story 1) |
+| Priority score | Ranks the queue | `PAST_DUE × BEST_REACH_RATE × ROLL_RISK`, ranked descending | `APP.TODAY_QUEUE` | Today's queue | 247 accounts with an evening-text plan but a usual morning call (story 1) |
 | Disaster eligible | Accounts in a declared ZIP whose delinquency began no earlier than 30 days before the declaration | `dd.ZIP IS NOT NULL AND delinq_start >= DECLARED_ON − 30 days` | `APP.TODAY_QUEUE` | Today's queue, Account view | 199 eligible, none enrolled (story 3) |
 | Flagged calls | Transcripts with at least one QA flag | `COUNT_IF(ARRAY_SIZE(FLAGS) > 0)` | `APP.TRANSCRIPT_QA` | Call QA | `TR900001` flagged high risk; every planted issue flagged, no clean call flagged (story 4) |
 
