@@ -30,7 +30,7 @@ export function Reasoning({ kind, steps }: { kind: ReasoningKind; steps: string[
         {steps.map((s, i) => {
           const state = i < step ? 'done' : i === step ? 'active' : 'todo';
           return (
-            <li key={s} className="flex items-start gap-2.5 text-[13px]" style={{ opacity: state === 'todo' ? 0.45 : 1, transition: 'opacity .3s' }}>
+            <li key={s} className="flex items-start gap-2.5 text-[13px]" style={{ color: state === 'todo' ? 'var(--ink-2)' : undefined, transition: 'color .3s' }}>
               <span className={`step-dot ${state === 'done' ? 'tone-cure' : state === 'active' ? 'tone-dusk' : 'tone-neutral'}`}>
                 {state === 'done' ? <Check className="w-3 h-3" aria-hidden /> : state === 'active' ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> : <span className="text-[11px] font-bold">{i + 1}</span>}
               </span>
