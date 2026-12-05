@@ -68,7 +68,7 @@ export function Kpi({ label, value, format, sub, spark, tone = 'dusk', delta }: 
   return (
     <div className="panel panel-hover p-4 relative overflow-hidden">
       <div className="text-[11px] uppercase tracking-[.08em] font-bold muted">{label}</div>
-      <div className="flex items-end justify-between gap-2 mt-1.5">
+      <div className="flex flex-wrap items-end justify-between gap-2 mt-1.5">
         <div className="display text-[28px] leading-none font-bold tabular">{format(v)}</div>
         {delta && <Tag tone={delta.good ? 'cure' : 'roll'}>{delta.text}</Tag>}
       </div>

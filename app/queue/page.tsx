@@ -6,7 +6,7 @@
 import { ArrowDown, ArrowUp, ArrowUpRight, CloudRain, MessageSquareText, Phone, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { BAND_SHORT, CHANNEL, Empty, ErrorBox, OFFER, PageBand, PageSkeleton, Panel, PoweredBy, Skeleton, SourceChip, Tag, ACTION_NAME, fmtInt, pct0, riskTone, usd, usd0 } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
 import { STORY_ACCOUNTS, fetchQueue } from '@/lib/client';
@@ -26,10 +26,17 @@ const changed = (r: QueueRow) => !!r.USUAL_CHANNEL && (r.USUAL_CHANNEL !== r.PLA
 const ChannelIcon = ({ c }: { c: string }) => (c === 'SMS' ? <MessageSquareText className="w-3.5 h-3.5" aria-hidden /> : c === 'CALL' ? <Phone className="w-3.5 h-3.5" aria-hidden /> : <span aria-hidden>@</span>);
 
 function Drawer({ r, onClose }: { r: QueueRow; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   }, [onClose]);
+  // Move focus into the drawer, and back to the row that opened it on close.
+  useEffect(() => {
+    const from = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => from?.focus();
+  }, [r.ACCOUNT_ID]);
   const used = Math.min(1, r.CALLS_7D / r.CALL_LIMIT_7D);
   return (
     <>
@@ -41,12 +48,12 @@ function Drawer({ r, onClose }: { r: QueueRow; onClose: () => void }) {
             <h2 id="drawer-title" className="text-xl font-bold">{r.CUSTOMER_NAME}</h2>
             <div className="text-xs muted">{r.PRODUCT === 'AUTO' ? 'Auto' : 'Personal'} loan · {r.CITY}, {r.STATE} {r.ZIP} · prefers {r.PREFERRED_LANGUAGE}</div>
           </div>
-          <button className="btn !p-2" onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
+          <button ref={closeRef} className="btn !p-2" onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
         <div className="grid grid-cols-3 gap-2 mt-4">
           {[['Days past due', String(r.DPD)], ['Past due', usd0(r.PAST_DUE)], ['Roll risk', pct0(r.ROLL_RISK)]].map(([l, v], i) => (
             <div key={l} className="rounded-xl p-3" style={{ background: 'var(--surface-2)' }}>
-              <div className="text-[10.5px] uppercase font-bold muted tracking-wider">{l}</div>
+              <div className="text-[11px] uppercase font-bold muted tracking-wider">{l}</div>
               <div className="display text-xl font-bold tabular" style={{ color: i === 2 && r.ROLL_RISK >= 0.8 ? 'var(--roll)' : undefined }}>{v}</div>
             </div>
           ))}
@@ -124,7 +131,36 @@ function QueueView() {
         {q.error ? <div className="p-4"><ErrorBox error={q.error} /></div> : q.loading || !q.data ? (
           <div className="p-4 space-y-2">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-12" />)}</div>
         ) : rows.length === 0 ? <Empty title="No accounts match">Clear the filter text or pick another segment.</Empty> : (
-          <div className="relative overflow-x-auto px-2 sm:px-3 pb-3">
+          <>
+          {/* Phones: one card per loan so roll risk and recovery never hide behind a sideways scroll. */}
+          <ul className="md:hidden px-3 pb-3 space-y-2">
+            {rows.map((r) => {
+              const atLimit = r.CALLS_7D >= r.CALL_LIMIT_7D;
+              return (
+                <li key={r.ACCOUNT_ID}>
+                  <button className={`w-full text-left rounded-xl border p-3 ${open?.ACCOUNT_ID === r.ACCOUNT_ID ? 'is-active' : ''}`} style={{ borderColor: open?.ACCOUNT_ID === r.ACCOUNT_ID ? 'var(--dusk)' : 'var(--line)' }} onClick={() => setOpen(r)}>
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="min-w-0"><span className="block font-semibold"><span className="muted tabular mr-1.5">#{r.QUEUE_RANK}</span>{r.CUSTOMER_NAME}</span>
+                        <span className="block text-xs muted"><span className="mono">{r.ACCOUNT_ID}</span> · {r.CITY}, {r.STATE}</span></span>
+                      <Tag tone={riskTone(r.ROLL_RISK)}>{pct0(r.ROLL_RISK)} roll</Tag>
+                    </span>
+                    <span className="grid grid-cols-2 gap-x-3 gap-y-1 mt-2 text-[13px]">
+                      <span><span className="block text-[11px] muted">Delinquency</span><span className="font-semibold tabular">{r.DPD} DPD</span> <span className="text-xs muted tabular">{usd0(r.PAST_DUE)}</span></span>
+                      <span className="text-right"><span className="block text-[11px] muted">Expected recovery</span><span className="font-semibold tabular">{usd(r.EXPECTED_RECOVERY)}</span></span>
+                      <span><span className="block text-[11px] muted">Contact plan</span><span className="font-semibold inline-flex items-center gap-1" style={{ color: changed(r) ? 'var(--ember)' : undefined }}><ChannelIcon c={r.PLAN_CHANNEL} />{CHANNEL[r.PLAN_CHANNEL]}, {BAND_SHORT[r.BEST_BAND]}</span> <span className="text-xs muted">{pct0(r.BEST_REACH_RATE)}</span></span>
+                      <span className="text-right"><span className="block text-[11px] muted">Calls, 7 days</span><span className="font-semibold tabular" style={{ color: atLimit ? 'var(--roll)' : undefined }}>{r.CALLS_7D} of {r.CALL_LIMIT_7D}</span></span>
+                    </span>
+                    <span className="flex flex-wrap gap-1.5 mt-2">
+                      <Tag tone={r.SUGGESTED_OFFER === 'DISASTER_FORBEARANCE' ? 'dusk' : r.SUGGESTED_OFFER === 'PROMISE_TO_PAY' ? 'neutral' : 'ember'}>{OFFER[r.SUGGESTED_OFFER]}</Tag>
+                      {r.PROMISES_BROKEN > 0 && <Tag tone="roll">{r.PROMISES_BROKEN} broken promise{r.PROMISES_BROKEN > 1 ? 's' : ''}</Tag>}
+                      {r.LAST_ACTION && <Tag tone="cure">{ACTION_NAME[r.LAST_ACTION] ?? r.LAST_ACTION}</Tag>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden md:block relative overflow-x-auto px-2 sm:px-3 pb-3">
             <table className="data-table text-[13px] min-w-[980px]">
               <thead><tr>{COLS.map((c) => (
                 <th key={c.label} className={c.right ? 'text-right' : 'text-left'} aria-sort={c.key && sort.key === c.key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
@@ -160,6 +196,7 @@ function QueueView() {
               </tbody>
             </table>
           </div>
+          </>
         )}
         <p className="text-xs muted px-4 sm:px-5 pb-4">The 7-calls-in-7-days limit is illustrative. In Live mode the queue is the APP.TODAY_QUEUE dynamic table, refreshed daily.</p>
       </Panel>
