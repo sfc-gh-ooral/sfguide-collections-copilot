@@ -63,7 +63,7 @@ function RollLadder({ o }: { o: Overview }) {
               <span className="text-xs muted tabular">{was !== undefined && <>roll {pct0(was)} → <strong style={{ color: roll > was ? 'var(--roll)' : 'var(--cure)' }}>{pct0(roll)}</strong> vs prior 30 days</>}</span>
             </div>
             <div className="flex h-7 rounded-lg overflow-hidden mt-1.5 text-[11px] font-bold" role="img" aria-label={`${r.FROM_BUCKET} DPD: ${pct0(cure)} cured, ${pct0(roll)} rolled worse or charged off`}>
-              <div className="flex items-center pl-2" style={{ width: `${cure * 100}%`, background: 'color-mix(in srgb, var(--cure) 22%, transparent)', color: 'var(--cure)' }}>{pct0(cure)} cured</div>
+              <div className="flex items-center pl-2 whitespace-nowrap" style={{ width: `${cure * 100}%`, background: 'color-mix(in srgb, var(--cure) 22%, transparent)', color: 'var(--cure)' }}>{pct0(cure)}{cure >= 0.2 ? ' cured' : ''}</div>
               <div className="flex items-center justify-end pr-2 flex-1" style={{ background: 'color-mix(in srgb, var(--roll) 18%, transparent)', color: 'var(--roll)' }}>{pct0(roll)} rolled</div>
             </div>
           </li>
@@ -139,7 +139,7 @@ export default function Portfolio() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={buckets} margin={{ left: -8, right: 4, top: 6 }}>
                 <CartesianGrid stroke="var(--line)" vertical={false} />
-                <XAxis dataKey="BUCKET" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(b) => `${b} DPD`} />
+                <XAxis dataKey="BUCKET" tick={AXIS} interval={0} tickLine={false} axisLine={false} />
                 <YAxis yAxisId="a" tick={AXIS} tickLine={false} axisLine={false} />
                 <YAxis yAxisId="b" orientation="right" tick={AXIS} tickLine={false} axisLine={false} tickFormatter={(v) => money(Number(v))} />
                 <Tooltip cursor={{ fill: 'var(--surface-2)' }} content={<ChartTip fmt={(v, n) => (n === 'Past due' ? money(v) : fmtInt(v))} />} />

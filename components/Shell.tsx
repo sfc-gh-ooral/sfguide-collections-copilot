@@ -41,7 +41,7 @@ function ShiftBoard() {
   const item = (n: number, label: string, href: string, color: string) => (
     <Link href={href} className="flex flex-col leading-tight no-underline px-3 border-l first:border-l-0" style={{ borderColor: 'var(--line)' }}>
       <span className="display text-[15px] font-bold tabular" style={{ color }}>{n.toLocaleString()}</span>
-      <span className="text-[10.5px] muted whitespace-nowrap">{label}</span>
+      <span className="text-[11px] muted whitespace-nowrap">{label}</span>
     </Link>
   );
   return (
@@ -71,7 +71,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <LogoMark size={34} />
             <span className="leading-tight">
               <span className="display block text-[16px] font-bold">Calvessa</span>
-              <span className="block text-[10.5px] muted -mt-0.5">Recovery Desk</span>
+              <span className="block text-[11px] muted -mt-0.5">Recovery Desk</span>
             </span>
           </Link>
           <nav className="tabs hidden lg:flex ml-2" aria-label="Main">
@@ -83,7 +83,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             <ShiftBoard />
             <div className="hidden md:flex items-center gap-2 rounded-full pl-1 pr-3 py-1 border" style={{ borderColor: 'var(--line)' }} title="Fictional user">
               <span className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold" style={{ background: 'var(--ember)', color: 'var(--surface)' }}>MH</span>
-              <span className="leading-tight"><span className="block text-xs font-semibold">Maren Holt</span><span className="block text-[10.5px] muted">Collections lead</span></span>
+              <span className="leading-tight"><span className="block text-xs font-semibold">Maren Holt</span><span className="block text-[11px] muted">Collections lead</span></span>
             </div>
             <ModeChip />
             <ThemeToggle />
