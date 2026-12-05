@@ -3,7 +3,7 @@
 // Header Live/Sample switch. Live needs a Snowflake connection on the server; without one,
 // switching to Live opens setup steps instead (the app never asks for credentials in the browser).
 import { Database, FlaskConical, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { HOSTED_EXAMPLE } from '@/lib/hosted';
 import { type Mode, preferSample, setPreferredMode } from '@/lib/mode';
 
@@ -13,7 +13,17 @@ export function ModeChip() {
   const [configured, setConfigured] = useState<boolean>();
   const [mode, setMode] = useState<Mode>();
   const [help, setHelp] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
+  // Escape closes the setup dialog; focus moves into it and back to the switch.
+  useEffect(() => {
+    if (!help) return;
+    const from = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setHelp(false);
+    window.addEventListener('keydown', k);
+    return () => { window.removeEventListener('keydown', k); from?.focus(); };
+  }, [help]);
   useEffect(() => {
     const done = (c: boolean) => { setConfigured(c); setMode(c && !preferSample() ? 'live' : 'sample'); };
     if (HOSTED_EXAMPLE) return done(false);
@@ -48,7 +58,7 @@ export function ModeChip() {
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 id="live-help-title" className="text-base font-semibold">Connect Snowflake to use Live mode</h2>
-              <button className="btn !px-2" onClick={() => setHelp(false)} aria-label="Close"><X className="w-4 h-4" /></button>
+              <button ref={closeRef} className="btn !px-2" onClick={() => setHelp(false)} aria-label="Close"><X className="w-4 h-4" /></button>
             </div>
             {HOSTED_EXAMPLE ? (
               <p className="text-sm muted">This hosted example runs only on synthetic data in your browser. To use Live mode,

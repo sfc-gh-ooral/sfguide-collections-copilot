@@ -30,9 +30,9 @@ export function Reasoning({ kind, steps }: { kind: ReasoningKind; steps: string[
         {steps.map((s, i) => {
           const state = i < step ? 'done' : i === step ? 'active' : 'todo';
           return (
-            <li key={s} className="flex items-start gap-2.5 text-[13px]" style={{ opacity: state === 'todo' ? 0.45 : 1, transition: 'opacity .3s' }}>
+            <li key={s} className="flex items-start gap-2.5 text-[13px]" style={{ color: state === 'todo' ? 'var(--ink-2)' : undefined, transition: 'color .3s' }}>
               <span className={`step-dot ${state === 'done' ? 'tone-cure' : state === 'active' ? 'tone-dusk' : 'tone-neutral'}`}>
-                {state === 'done' ? <Check className="w-3 h-3" aria-hidden /> : state === 'active' ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> : <span className="text-[10px] font-bold">{i + 1}</span>}
+                {state === 'done' ? <Check className="w-3 h-3" aria-hidden /> : state === 'active' ? <Loader2 className="w-3 h-3 animate-spin" aria-hidden /> : <span className="text-[11px] font-bold">{i + 1}</span>}
               </span>
               <span className={state === 'active' ? 'font-semibold' : ''}>{s}</span>
             </li>
@@ -65,7 +65,7 @@ export function Sources({ items }: { items: { label: string; detail?: string }[]
       <div className="text-[11px] uppercase tracking-[.08em] font-bold muted mb-2">Sources</div>
       <ol className="flex flex-wrap gap-2">
         {items.map((s, i) => (
-          <li key={s.label} className="pill tone-neutral" title={s.detail}><span className="mono text-[10px] opacity-70">[{i + 1}]</span>{s.label}</li>
+          <li key={s.label} className="pill tone-neutral" title={s.detail}><span className="mono text-[11px] opacity-70">[{i + 1}]</span>{s.label}</li>
         ))}
       </ol>
     </div>

@@ -105,3 +105,17 @@ Discovery), Ferrovane (Payments Fraud) and Cross-Border FX.
 Unique to Calvessa: the violet-to-ember dusk palette, Bricolage Grotesque + Figtree, the crescent mark, the
 shift meter, the worklist-plus-drawer queue, the roll ladder, the reach heatmap and the evening text-thread
 hero on the landing page.
+
+## Phones and accessibility
+
+- **No measure behind a sideways scroll.** Below `md`, Today's queue and Call QA's flagged calls are stacked
+  cards (rank, borrower, DPD, past due, roll risk, expected recovery, plan, calls and offer on the queue;
+  call, agent, risk and flags on QA). The tables return from `md`. No page scrolls sideways at 390 px.
+- **Keyboard.** Every clickable row holds a real `<button>` (the borrower name, the transcript ID); the
+  row's own click is a mouse shortcut only. The queue drawer and the Live-setup dialog take focus on open,
+  close on Escape and hand focus back to what opened them.
+- **Text size.** 11 px is the floor, including the shift board, role chip, tile labels and heatmap counts.
+- **Contrast.** Field placeholders use `ink-2`. Chips and tiles on the dusk band are dark glass
+  (`rgba(28,20,70,.38)`), so white text clears 4.5:1 over the ember end of the gradient too.
+- **Charts on phones.** Bucket axis labels are the bare bucket ("1-29"; the panel title says DPD) so all
+  four fit; a cure segment under 20% shows only its percentage (the full figures are in its label).

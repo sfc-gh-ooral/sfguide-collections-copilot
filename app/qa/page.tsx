@@ -34,7 +34,7 @@ function Detail({ id }: { id: string }) {
             const agent = /^agent/i.test(l);
             return (
               <li key={i} className={`flex gap-2 ${agent ? '' : 'flex-row-reverse'}`}>
-                <span className="mono text-[10px] muted pt-2 w-5 text-right flex-none">{i + 1}</span>
+                <span className="mono text-[11px] muted pt-2 w-5 text-right flex-none">{i + 1}</span>
                 <div className="rounded-2xl px-3 py-2 text-[13px] max-w-[85%]" style={{ background: agent ? 'var(--surface-2)' : 'color-mix(in srgb, var(--dusk) 10%, transparent)' }}>{l}</div>
               </li>
             );
@@ -77,6 +77,7 @@ function QaView() {
   if (q.loading || !q.data) return <PageSkeleton label="Loading call QA" />;
   const d = q.data;
   const high = d.rows.filter((r) => r.RISK === 'HIGH').length;
+  const openCall = (t: string) => { router.replace(`/qa/?id=${t}`); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   return (
     <div className="space-y-5">
       <PageBand eyebrow="Quality assurance · Oct 1 to Nov 15" title="Call QA"
@@ -91,12 +92,20 @@ function QaView() {
       <Detail id={id} />
       <div className="grid lg:grid-cols-3 gap-4">
         <Panel className="lg:col-span-2" title="Flagged calls" sub="Select a call to open it above">
-          <div className="relative overflow-x-auto">
+          <ul className="md:hidden space-y-2">{d.rows.filter((r) => r.FLAGS.length).map((r) => (
+            <li key={r.TRANSCRIPT_ID}>
+              <button className="w-full text-left rounded-xl border p-3 text-[13px]" style={{ borderColor: r.TRANSCRIPT_ID === id ? 'var(--dusk)' : 'var(--line)' }} aria-current={r.TRANSCRIPT_ID === id ? 'true' : undefined} onClick={() => openCall(r.TRANSCRIPT_ID)}>
+                <span className="flex items-start justify-between gap-2"><span className="font-semibold mono">{r.TRANSCRIPT_ID}</span>{riskTag(r.RISK)}</span>
+                <span className="block text-xs muted mt-0.5">{r.AGENT_NAME} · {r.CALL_TS} · <span className="mono">{r.ACCOUNT_ID}</span></span>
+                <span className="flex flex-wrap gap-1 mt-2">{r.FLAGS.map((f) => <Tag key={f}>{f}</Tag>)}</span>
+              </button>
+            </li>))}</ul>
+          <div className="hidden md:block relative overflow-x-auto">
             <table className="data-table text-[13px] min-w-[560px]">
               <thead><tr><th className="text-left">Call</th><th className="text-left">Agent</th><th className="text-left">Flags</th><th className="text-left">Risk</th></tr></thead>
               <tbody>{d.rows.filter((r) => r.FLAGS.length).map((r) => (
-                <tr key={r.TRANSCRIPT_ID} className={`cursor-pointer ${r.TRANSCRIPT_ID === id ? 'is-active' : ''}`} onClick={() => { router.replace(`/qa/?id=${r.TRANSCRIPT_ID}`); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-                  <td><span className="font-semibold mono">{r.TRANSCRIPT_ID}</span><div className="text-xs muted">{r.CALL_TS} · <span className="mono">{r.ACCOUNT_ID}</span></div></td>
+                <tr key={r.TRANSCRIPT_ID} className={`cursor-pointer ${r.TRANSCRIPT_ID === id ? 'is-active' : ''}`} onClick={() => openCall(r.TRANSCRIPT_ID)}>
+                  <td><button className="font-semibold mono text-left hover:underline underline-offset-2" aria-current={r.TRANSCRIPT_ID === id ? 'true' : undefined} onClick={(e) => { e.stopPropagation(); openCall(r.TRANSCRIPT_ID); }}>{r.TRANSCRIPT_ID}</button><div className="text-xs muted">{r.CALL_TS} · <span className="mono">{r.ACCOUNT_ID}</span></div></td>
                   <td>{r.AGENT_NAME}</td>
                   <td><div className="flex flex-wrap gap-1 max-w-[320px]">{r.FLAGS.map((f) => <Tag key={f}>{f}</Tag>)}</div></td>
                   <td>{riskTag(r.RISK)}</td>

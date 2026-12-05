@@ -64,7 +64,9 @@
 
   .band { background: var(--band); color: #fff; position: relative; overflow: hidden; }
   .band::after { content: ""; position: absolute; inset: 0; background: radial-gradient(600px 220px at 88% 120%, rgba(255, 196, 150, .35), transparent 70%); pointer-events: none; }
-  .band .chip-on-band { background: rgba(255, 255, 255, .14); color: #fff; border: 1px solid rgba(255, 255, 255, .22); }
+  /* Dark glass, not white: white text must clear 4.5:1 even over the ember end of the gradient. */
+  .band .chip-on-band { background: rgba(28, 20, 70, .38); color: #fff; border: 1px solid rgba(255, 255, 255, .22); }
+  .band-tile { background: rgba(28, 20, 70, .38); }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border-radius: 10px; padding: .5rem .85rem; font-weight: 600; font-size: 13px;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
@@ -76,6 +78,7 @@
   .btn-ai { background: linear-gradient(120deg, var(--dusk), color-mix(in srgb, var(--dusk) 55%, var(--ember))); border: 0; color: var(--on-dusk); }
 
   .field { width: 100%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 10px; padding: .5rem .7rem; font: inherit; }
+  .field::placeholder { color: var(--ink-2); opacity: 1; }
   .field:focus { outline: 2px solid color-mix(in srgb, var(--dusk) 60%, transparent); border-color: var(--dusk); }
 
   .pill { display: inline-flex; align-items: center; gap: .3rem; border-radius: 999px; padding: .15rem .55rem; font-size: 11.5px; font-weight: 600; white-space: nowrap; max-width: 100%; }

@@ -60,7 +60,7 @@ function Heatmap({ c }: { c: AccountDetail }) {
                   style={{ background: p ? `color-mix(in srgb, var(${best ? '--ember' : '--dusk'}) ${12 + rate * 70}%, var(--surface-2))` : 'var(--surface-2)',
                     color: rate > 0.45 ? '#fff' : 'var(--ink)', outline: best ? '2px solid var(--ember)' : undefined, outlineOffset: 1 }}>
                   <span className="tabular">{p ? pct0(rate) : '—'}</span>
-                  <span className="font-normal opacity-80 text-[10px] tabular">{p ? `${p.REACHED}/${p.ATTEMPTS}` : 'none'}</span>
+                  <span className="font-normal opacity-80 text-[11px] tabular">{p ? `${p.REACHED}/${p.ATTEMPTS}` : 'none'}</span>
                 </div>
               );
             })}
@@ -251,10 +251,10 @@ function AccountView() {
               ['Queue rank', q ? `#${q.QUEUE_RANK}` : '—', q ? `${usd(q.EXPECTED_RECOVERY)} expected` : 'not in today\u2019s queue'],
               ['Suggested offer', q ? OFFER[q.SUGGESTED_OFFER] : '—', q ? `${CHANNEL[q.PLAN_CHANNEL]}, ${BAND_SHORT[q.BEST_BAND]}` : ''],
             ].map(([l, v, s]) => (
-              <div key={l} className="rounded-xl px-3 py-2.5" style={{ background: 'rgba(255,255,255,.12)' }}>
-                <div className="text-[10.5px] uppercase tracking-wider font-bold opacity-75">{l}</div>
+              <div key={l} className="band-tile rounded-xl px-3 py-2.5">
+                <div className="text-[11px] uppercase tracking-wider font-bold opacity-90">{l}</div>
                 <div className="display text-lg font-bold tabular leading-tight mt-0.5">{v}</div>
-                <div className="text-[11px] opacity-75">{s}</div>
+                <div className="text-[11px] opacity-90">{s}</div>
               </div>
             ))}
           </div>
@@ -278,7 +278,7 @@ function AccountView() {
                     <CartesianGrid stroke="var(--line)" vertical={false} />
                     <XAxis dataKey="day" tick={AXIS} interval={24} tickLine={false} axisLine={false} />
                     <YAxis tick={AXIS} tickLine={false} axisLine={false} />
-                    <ReferenceLine y={60} stroke="var(--roll)" strokeDasharray="4 4" label={{ value: '60 DPD', fontSize: 10, fill: 'var(--roll)', position: 'insideTopRight' }} />
+                    <ReferenceLine y={60} stroke="var(--roll)" strokeDasharray="4 4" label={{ value: '60 DPD', fontSize: 11, fill: 'var(--roll)', position: 'insideTopRight' }} />
                     <Tooltip content={<ChartTip fmt={(v) => `${v} days`} />} />
                     <Area isAnimationActive={false} dataKey="DPD" name="Days past due" stroke="var(--roll)" strokeWidth={2} fill="url(#dpdg)" />
                   </AreaChart>
