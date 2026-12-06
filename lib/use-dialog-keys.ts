@@ -6,7 +6,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,t
 // focus moves into the dialog, and returns to the previously focused element on close.
 export function useDialogKeys(open: boolean, close: () => void) {
   const closeRef = useRef(close);
-  closeRef.current = close;
+  useEffect(() => { closeRef.current = close; });
   useEffect(() => {
     if (!open) return;
     const from = document.activeElement as HTMLElement | null;
