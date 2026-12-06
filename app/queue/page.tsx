@@ -6,9 +6,10 @@
 import { ArrowDown, ArrowUp, ArrowUpRight, CloudRain, MessageSquareText, Phone, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { BAND_SHORT, CHANNEL, Empty, ErrorBox, OFFER, PageBand, PageSkeleton, Panel, PoweredBy, Skeleton, SourceChip, Tag, ACTION_NAME, fmtInt, pct0, riskTone, usd, usd0 } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
+import { useDialogKeys } from '@/lib/use-dialog-keys';
 import { STORY_ACCOUNTS, fetchQueue } from '@/lib/client';
 import type { QueueRow } from '@/lib/types';
 
@@ -26,17 +27,7 @@ const changed = (r: QueueRow) => !!r.USUAL_CHANNEL && (r.USUAL_CHANNEL !== r.PLA
 const ChannelIcon = ({ c }: { c: string }) => (c === 'SMS' ? <MessageSquareText className="w-3.5 h-3.5" aria-hidden /> : c === 'CALL' ? <Phone className="w-3.5 h-3.5" aria-hidden /> : <span aria-hidden>@</span>);
 
 function Drawer({ r, onClose }: { r: QueueRow; onClose: () => void }) {
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
-  // Move focus into the drawer, and back to the row that opened it on close.
-  useEffect(() => {
-    const from = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus();
-    return () => from?.focus();
-  }, [r.ACCOUNT_ID]);
+  useDialogKeys(true, onClose);
   const used = Math.min(1, r.CALLS_7D / r.CALL_LIMIT_7D);
   return (
     <>
@@ -48,7 +39,7 @@ function Drawer({ r, onClose }: { r: QueueRow; onClose: () => void }) {
             <h2 id="drawer-title" className="text-xl font-bold">{r.CUSTOMER_NAME}</h2>
             <div className="text-xs muted">{r.PRODUCT === 'AUTO' ? 'Auto' : 'Personal'} loan · {r.CITY}, {r.STATE} {r.ZIP} · prefers {r.PREFERRED_LANGUAGE}</div>
           </div>
-          <button ref={closeRef} className="btn !p-2" onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
+          <button className="btn !p-2" onClick={onClose} aria-label="Close"><X className="w-4 h-4" /></button>
         </div>
         <div className="grid grid-cols-3 gap-2 mt-4">
           {[['Days past due', String(r.DPD)], ['Past due', usd0(r.PAST_DUE)], ['Roll risk', pct0(r.ROLL_RISK)]].map(([l, v], i) => (
